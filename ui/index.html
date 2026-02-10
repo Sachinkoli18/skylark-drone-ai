@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Drone Operations Coordinator AI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #f4f6f8;
+      color: #333;
+    }
+
+    header {
+      background: #1f2937;
+      color: #fff;
+      padding: 16px 24px;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 30px auto;
+      padding: 20px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    .card h2 {
+      margin-top: 0;
+      font-size: 18px;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 10px;
+    }
+
+    .chat-box {
+      height: 300px;
+      overflow-y: auto;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      padding: 12px;
+      margin-bottom: 15px;
+      background: #fafafa;
+    }
+
+    .message {
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .user {
+      font-weight: 600;
+      color: #2563eb;
+    }
+
+    .agent {
+      font-weight: 600;
+      color: #059669;
+    }
+
+    .input-area {
+      display: flex;
+      gap: 10px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #d1d5db;
+      font-size: 14px;
+    }
+
+    button {
+      padding: 10px 16px;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    .examples {
+      margin-top: 20px;
+      font-size: 14px;
+      color: #555;
+    }
+
+    .examples span {
+      display: inline-block;
+      background: #eef2ff;
+      color: #1e40af;
+      padding: 6px 10px;
+      border-radius: 6px;
+      margin: 4px;
+      cursor: pointer;
+    }
+
+    .examples span:hover {
+      background: #e0e7ff;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: #888;
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    🛰️ Drone Operations Coordinator AI
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <h2>Operations Chat</h2>
+
+      <div id="chatBox" class="chat-box">
+        <div class="message">
+          <span class="agent">Agent:</span>
+          Hello! I can help manage pilots, drones, assignments, and conflicts.
+        </div>
+      </div>
+
+      <div class="input-area">
+        <input id="userInput" type="text" placeholder="Type your request..." />
+        <button onclick="sendMessage()">Send</button>
+      </div>
+
+      <div class="examples">
+        <strong>Try:</strong><br />
+        <span onclick="quickFill(this)">show available pilots</span>
+        <span onclick="quickFill(this)">mark Rahul Sharma on leave</span>
+        <span onclick="quickFill(this)">maintenance</span>
+        <span onclick="quickFill(this)">conflict</span>
+        <span onclick="quickFill(this)">urgent reassignment</span>
+      </div>
+    </div>
+
+    <footer>
+      Skylark Drones · AI Operations Prototype
+    </footer>
+  </div>
+
+  <script>
+    const chatBox = document.getElementById("chatBox");
+    const userInput = document.getElementById("userInput");
+
+    async function sendMessage() {
+      const message = userInput.value.trim();
+      if (!message) return;
+
+      addMessage("User", message);
+      userInput.value = "";
+
+      try {
+        const response = await fetch("http://127.0.0.1:8000/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message })
+        });
+
+        const data = await response.json();
+        addMessage("Agent", data.response);
+      } catch (err) {
+        addMessage("Agent", "Error connecting to server.");
+      }
+    }
+
+    function addMessage(sender, text) {
+      const div = document.createElement("div");
+      div.className = "message";
+
+      div.innerHTML = `
+        <span class="${sender === "User" ? "user" : "agent"}">
+          ${sender}:
+        </span> ${text}
+      `;
+
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function quickFill(el) {
+      userInput.value = el.innerText;
+      userInput.focus();
+    }
+
+    userInput.addEventListener("keypress", function (e) {
+      if (e.key === "Enter") sendMessage();
+    });
+  </script>
+
+</body>
+</html>
